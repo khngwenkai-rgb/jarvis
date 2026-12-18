@@ -31,7 +31,7 @@ jobs:
         run: |
           FILE=$(find . -name settings.gradle -not -path '*/build/*' | head -n 1)
           if [ -z "$FILE" ]; then
-            echo "No settings.gradle found in the repository."
+            echo "::error::No settings.gradle found in the repository."
             exit 1
           fi
           DIR=$(dirname "$FILE")
@@ -39,8 +39,24 @@ jobs:
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
 
       - name: Build the debug APK
+        id: build
         working-directory: ${{ steps.locate.outputs.dir }}
-        run: gradle assembleDebug --no-daemon
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          java -version 2>&1 | head -n 2
+          gradle --version 2>&1 | head -n 8
+          set +e
+          gradle assembleDebug --no-daemon --stacktrace > build.log 2>&1
+          CODE=$?
+          tail -n 25 build.log
+          if [ "$CODE" -ne 0 ]; then
+            echo "::error::Gradle build failed with exit code $CODE"
+            grep -nE "What went wrong|FAILURE:|error:|Execution failed|Could not|SDK location|licen[cs]e|Minimum supported|Unsupported|requires|not found|Cannot|Exception" build.log \
+              | grep -vE "^[0-9]+:[[:space:]]+at " | head -n 14 \
+              | sed 's/%/%25/g' \
+              | while IFS= read -r line; do echo "::error::$line"; done
+            exit "$CODE"
+          fi
 
       - name: Upload the APK
         uses: actions/upload-artifact@v4
@@ -48,3 +64,11 @@ jobs:
           name: jarvis-debug-apk
           path: ${{ steps.locate.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Upload the build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-build-log
+          path: ${{ steps.locate.outputs.dir }}/build.log
+          if-no-files-found: ignore
