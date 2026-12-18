@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1d35">
+  <meta name="description" content="JARVIS is a private, local command center for your tasks, notes, voice commands and focus sessions.">
+  <title>JARVIS — Personal intelligence</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/fonts/bricolage-grotesque-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      });
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#command-input">Skip to the console</a>
+
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-orbit ambient-orbit--one"></span>
+    <span class="ambient-orbit ambient-orbit--two"></span>
+    <span class="ambient-orbit ambient-orbit--three"></span>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="JARVIS home">
+      <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="19" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
+        <path d="M22 3a19 19 0 0 1 19 19" fill="none" stroke="var(--brass)" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="22" cy="22" r="12.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="1.5 4.5" opacity=".8"/>
+        <circle cx="22" cy="22" r="4.6" fill="var(--bone)"/>
+        <circle cx="22" cy="3" r="2.2" fill="var(--brass)"/>
+      </svg>
+      <span class="brand-copy">
+        <span class="brand-name">JARVIS</span>
+        <span class="brand-tag">Personal intelligence</span>
+      </span>
+    </a>
+
+    <div class="topbar-tools">
+      <span class="ready-chip" id="ready-chip"><span class="ready-dot" aria-hidden="true"></span><span id="ready-label">Local · ready</span></span>
+      <button class="tool-button tool-button--round" id="sync-open" type="button" aria-label="Connect devices" title="Connect devices">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+      </button>
+      <button class="tool-button" id="voice-toggle" type="button" aria-pressed="false" aria-label="Spoken replies are off" title="Toggle spoken replies">
+        <svg class="icon icon-volume-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <svg class="icon icon-volume-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path d="m16 9 5 5m0-5-5 5"/></svg>
+        <span class="tool-button-label">Spoken replies</span>
+      </button>
+      <button class="tool-button tool-button--round" id="help-open" type="button" aria-label="Open help and commands" title="Help and commands">
+        <span aria-hidden="true">?</span>
+      </button>
+    </div>
+
+    <div class="chrono" aria-label="Current time and date">
+      <time class="chrono-time" id="header-clock">18:42</time>
+      <span class="chrono-date" id="header-date">Tuesday 17 December</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="console" id="console" aria-labelledby="stage-title">
+      <div class="console-grid" aria-hidden="true"></div>
+      <span class="corner corner--tl" aria-hidden="true"></span>
+      <span class="corner corner--tr" aria-hidden="true"></span>
+      <span class="corner corner--bl" aria-hidden="true"></span>
+      <span class="corner corner--br" aria-hidden="true"></span>
+
+      <div class="core-column">
+        <div class="core-shell" id="core-shell">
+          <div class="core-halo" aria-hidden="true"></div>
+          <div class="core-sweep" aria-hidden="true"></div>
+          <svg class="core-svg" viewBox="0 0 320 320" aria-hidden="true">
+            <circle cx="160" cy="160" r="153" class="core-ring core-ring--outer"/>
+            <circle cx="160" cy="160" r="143" class="core-ring core-ring--ticks"/>
+            <circle cx="160" cy="160" r="121" class="core-ring core-ring--inner"/>
+            <path d="M160 7v18M160 295v18M7 160h18M295 160h18" class="core-cross"/>
+            <circle cx="160" cy="7" r="3.4" class="core-pip"/>
+          </svg>
+          <button class="core-button" id="voice-orb" type="button" aria-label="Tap to speak to JARVIS" aria-pressed="false">
+            <span class="core-button-glass" aria-hidden="true"></span>
+            <span class="core-icon" aria-hidden="true">
+              <svg class="icon icon-mic" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11v1a7 7 0 0 1-14 0v-1M12 19v3M8 22h8"/></svg>
+            </span>
+            <span class="core-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="core-button-label" id="orb-label">Tap to speak</span>
+          </button>
+        </div>
+        <div class="core-caption">
+          <span>Voice channel</span>
+          <span class="core-caption-state" id="voice-state">Standing by</span>
+        </div>
+      </div>
+
+      <div class="conversation-column">
+        <div class="stage-heading">
+          <p class="stage-kicker"><span class="pulse-mark" aria-hidden="true"></span>Command deck <span class="kicker-line" aria-hidden="true"></span> <span id="greeting-watch">Evening watch</span></p>
+          <h1 id="stage-title"><span id="salutation">Good evening.</span> <span class="heading-dim">At your service.</span></h1>
+          <p class="stage-sub" id="stage-sub">Three open items and a clear runway.</p>
+        </div>
+
+        <div class="transcript" id="transcript" aria-live="polite" aria-label="Conversation with JARVIS"></div>
+
+        <div class="command-area">
+          <div class="suggestions" role="group" aria-label="Quick commands">
+            <button class="suggestion" type="button" data-command="brief me">Brief me</button>
+            <button class="suggestion" type="button" data-command="add task ">Add a task</button>
+            <button class="suggestion" type="button" data-command="start focus 25">Start focus</button>
+            <button class="suggestion" type="button" data-command="note ">Capture a note</button>
+          </div>
+          <form class="command-form" id="command-form" autocomplete="off">
+            <span class="command-prompt" aria-hidden="true">›</span>
+            <label class="sr-only" for="command-input">Command or question for JARVIS</label>
+            <input id="command-input" name="command" type="text" placeholder="Ask, add a task, start focus…" enterkeyhint="send" maxlength="240">
+            <button class="command-icon-button" id="inline-mic" type="button" aria-label="Speak a command" title="Speak a command">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11v1a7 7 0 0 1-14 0v-1M12 19v3M8 22h8"/></svg>
+            </button>
+            <button class="command-submit" type="submit" aria-label="Send command">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </form>
+          <p class="privacy-line"><span aria-hidden="true">⌂</span> Runs locally in this browser. No account, no cloud, no AI model connected.</p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="brief" aria-labelledby="brief-heading">
+      <div class="brief-head">
+        <p class="section-name">Daily brief</p>
+        <span class="brief-stamp" id="brief-stamp">Live</span>
+      </div>
+
+      <div class="brief-date">
+        <span class="brief-weekday" id="brief-weekday">Tuesday</span>
+        <span class="brief-day" id="brief-day">17</span>
+        <span class="brief-month" id="brief-month">December 2026</span>
+      </div>
+
+      <div class="brief-copy">
+        <h2 id="brief-heading">A clear runway.</h2>
+        <p id="brief-summary">Three things are on your list. Start with “Plan tomorrow’s priorities”. One note is tucked away, and focus is ready when you are.</p>
+      </div>
+
+      <div class="brief-next" id="brief-next">
+        <p class="brief-next-label">First in line</p>
+        <h3 id="next-task-title">Plan tomorrow’s priorities</h3>
+        <button class="text-action" id="complete-next" type="button">
+          <span class="text-action-check" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4L19 7"/></svg>
+          </span>
+          Mark complete
+        </button>
+      </div>
+
+      <div class="brief-foot">
+        <button class="brief-button" id="brief-button" type="button">
+          Give me the briefing
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <p>Your day stays on this device.</p>
+      </div>
+    </aside>
+
+    <section class="tasks-panel" id="tasks" aria-labelledby="tasks-heading">
+      <header class="panel-head">
+        <div>
+          <p class="section-name">The ledger</p>
+          <h2 id="tasks-heading">Agenda</h2>
+        </div>
+        <span class="panel-count" id="task-count">3 open</span>
+      </header>
+
+      <ul class="task-list" id="task-list" aria-label="Tasks"></ul>
+
+      <form class="inline-form" id="task-form" autocomplete="off">
+        <span class="inline-form-plus" aria-hidden="true">+</span>
+        <label class="sr-only" for="task-input">Add a task</label>
+        <input id="task-input" type="text" placeholder="Add something to the day" maxlength="120">
+        <button type="submit">Add</button>
+      </form>
+      <p class="panel-footnote">A starter list to make your own. Tick things off or remove them.</p>
+    </section>
+
+    <section class="focus-panel" id="focus" aria-labelledby="focus-heading">
+      <header class="focus-head">
+        <h2 id="focus-heading">Focus</h2>
+        <span class="focus-mode" id="focus-mode">Deep work</span>
+      </header>
+
+      <div class="focus-dial" id="focus-dial">
+        <svg viewBox="0 0 180 180" aria-hidden="true">
+          <circle cx="90" cy="90" r="78" class="focus-track"/>
+          <circle cx="90" cy="90" r="78" class="focus-progress" id="focus-progress"/>
+          <circle cx="90" cy="90" r="64" class="focus-inner"/>
+        </svg>
+        <div class="focus-readout">
+          <span class="focus-time" id="focus-time">25:00</span>
+          <span class="focus-state" id="focus-state">Ready when you are</span>
+        </div>
+      </div>
+
+      <div class="focus-durations" role="group" aria-label="Focus length">
+        <button type="button" data-minutes="15">15</button>
+        <button type="button" data-minutes="25" class="is-active">25</button>
+        <button type="button" data-minutes="50">50</button>
+      </div>
+
+      <div class="focus-actions">
+        <button class="focus-toggle" id="focus-toggle" type="button">
+          <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>
+          <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+          <span id="focus-toggle-label">Begin focus</span>
+        </button>
+        <button class="focus-reset" id="focus-reset" type="button" aria-label="Reset focus timer" title="Reset timer">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6"/><path d="M5.5 15a7.5 7.5 0 1 0 .7-6.3L4 10"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="notes-panel" id="notes" aria-labelledby="notes-heading">
+      <header class="panel-head">
+        <div>
+          <p class="section-name">Marginalia</p>
+          <h2 id="notes-heading">Field notes</h2>
+        </div>
+        <span class="panel-count panel-count--quiet" id="note-count">1 entry</span>
+      </header>
+
+      <div class="note-list" id="note-list" aria-label="Notes"></div>
+
+      <form class="inline-form inline-form--dark" id="note-form" autocomplete="off">
+        <span class="inline-form-plus" aria-hidden="true">+</span>
+        <label class="sr-only" for="note-input">Capture a note</label>
+        <input id="note-input" type="text" placeholder="Capture a thought before it leaves" maxlength="240">
+        <button type="submit">Save</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <p>JARVIS <span aria-hidden="true">/</span> a calmer interface for the day.</p>
+    <p>Voice input works where your browser supports the Web Speech API.</p>
+  </footer>
+
+  <dialog class="help-dialog" id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-head">
+      <div>
+        <p class="section-name">Operator’s notes</p>
+        <h2 id="help-title">What JARVIS can do</h2>
+      </div>
+      <button class="dialog-close" id="help-close" type="button" aria-label="Close help">×</button>
+    </div>
+    <p class="dialog-intro">This console interprets your words on-device. It is not connected to a language model, so open-ended questions are outside its remit — but your daily operations are well covered.</p>
+    <div class="command-list">
+      <div><code>brief me</code><span>Read back the shape of your day</span></div>
+      <div><code>add task call the bank</code><span>Put something on the agenda</span></div>
+      <div><code>done call the bank</code><span>Tick off the closest match</span></div>
+      <div><code>note the blue notebook idea</code><span>Capture a thought</span></div>
+      <div><code>focus 25</code><span>Start a 25-minute focus session</span></div>
+      <div><code>pause focus</code><span>Pause, resume or stop the timer</span></div>
+      <div><code>show tasks</code><span>Jump to tasks, notes or focus</span></div>
+      <div><code>what time is it</code><span>Read the clock</span></div>
+      <div><code>clear chat</code><span>Clear the conversation transcript</span></div>
+    </div>
+    <div class="dialog-tip">
+      <strong>A small tip</strong>
+      <p>Tap the core or the mic beside the input to talk. Spoken replies are controlled by the speaker button in the header. If voice input is unsupported in your browser, the console still works by typing.</p>
+    </div>
+    <p class="dialog-local">Everything you add is kept in this browser’s local storage. Clearing site data will clear it.</p>
+  </dialog>
+
+  <dialog class="help-dialog sync-dialog" id="sync-dialog" aria-labelledby="sync-title">
+    <div class="dialog-head">
+      <div>
+        <p class="section-name">Shared vault</p>
+        <h2 id="sync-title">Keep your devices in step</h2>
+      </div>
+      <button class="dialog-close" id="sync-close" type="button" aria-label="Close device sync">×</button>
+    </div>
+    <p class="dialog-intro">Your agenda and field notes can follow you between this browser and the JARVIS app on your phone. Create a code here, then enter the same code on the other device. Both devices must be on the same published site.</p>
+
+    <div class="sync-panel">
+      <p class="sync-label">This device’s pairing code</p>
+      <div class="sync-code-row">
+        <code class="sync-code" id="sync-code">Not created</code>
+        <button class="sync-copy" id="sync-copy" type="button">Copy code</button>
+      </div>
+      <button class="sync-create" id="sync-create" type="button">Create a pairing code</button>
+    </div>
+
+    <form class="sync-join" id="sync-join" autocomplete="off">
+      <label class="sync-label" for="sync-input">Enter a code from your other device</label>
+      <div class="sync-join-row">
+        <input id="sync-input" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABCD-1234">
+        <button type="submit">Connect</button>
+      </div>
+    </form>
+
+    <p class="sync-status" id="sync-status" role="status" aria-live="polite">Not linked. Everything stays on this device.</p>
+    <button class="sync-disconnect" id="sync-disconnect" type="button" hidden>Stop syncing on this device</button>
+
+    <div class="dialog-tip">
+      <strong>How it works</strong>
+      <p>Tasks and notes sync through this site’s own small server, keyed only by your code. The code is the only password, so keep it between your devices. Chat transcripts and focus timers stay local.</p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

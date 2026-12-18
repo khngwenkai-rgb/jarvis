@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">JARVIS</string>
+    <!-- Paste the public link of your published Freecode site here (must start with https://). -->
+    <string name="app_url" translatable="false">https://s-prod-1218918b-b05f-4f87-8212-7d06ec35f8fe.freecode.page/</string>
+</resources>
