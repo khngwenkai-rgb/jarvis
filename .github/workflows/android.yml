@@ -48,6 +48,3 @@ jobs:
           name: jarvis-debug-apk
           path: ${{ steps.locate.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-                    name: jarvis-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
